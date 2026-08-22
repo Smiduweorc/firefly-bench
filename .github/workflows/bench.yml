@@ -1,0 +1,66 @@
+name: Benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      firefly_version:
+        description: firefly-limiter version to benchmark (blank for the one in the lockfile)
+        default: ""
+      only:
+        description: Benchmarks to run, space separated
+        default: ""
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - "**.md"
+  schedule:
+    - cron: "23 5 * * 1" # weekly, catches regressions published upstream
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    name: Cost, behaviour and budgets
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The lockfile pins the harness's own tooling. What is being measured is
+      # whatever is published now, or whatever the run was asked for, so that a
+      # release nobody re-locked still gets benchmarked.
+      - name: Install the version under test
+        run: npm install --no-save "firefly-limiter@${{ inputs.firefly_version || 'latest' }}"
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Benchmark
+        env:
+          ONLY: ${{ inputs.only }}
+        run: npm run bench
+
+      - name: Upload results
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: results
+          path: results/

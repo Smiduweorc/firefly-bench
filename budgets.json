@@ -1,0 +1,37 @@
+{
+	"overhead": {
+		"stack": { "max": 22000 },
+		"dependency": { "max": 22000 },
+		"dependency-full": { "max": 50000 },
+		"transport": { "max": 55000 }
+	},
+	"allocation": {
+		"dependency": { "max": 2048 },
+		"unused-attempt": { "max": 64 },
+		"retained": { "max": 1048576 }
+	},
+	"idle": {
+		"timers": { "max": 0 },
+		"handles": { "max": 0 }
+	},
+	"startup": {
+		"import": { "max": 25 },
+		"first-call": { "max": 40 },
+		"modules": { "max": 32 },
+		"graph": { "max": 262144 },
+		"dependencies": { "max": 0 }
+	},
+	"behaviour": {
+		"herd-peak-share": { "max": 0.1 },
+		"breaker-shed": { "min": 0.98 },
+		"budget-amplification": { "max": 1.25 },
+		"coalesced-requests": { "max": 1 },
+		"bulkhead-in-flight": { "max": 20 },
+		"queue-wait": { "max": 1000 },
+		"hedge-p99-share": { "max": 0.5 },
+		"hedge-extra-load": { "max": 0.05 },
+		"deadline-overshoot": { "max": 50 },
+		"rate-limit-burst": { "max": 150 },
+		"fallback-errors": { "max": 0 }
+	}
+}

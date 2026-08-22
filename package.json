@@ -1,0 +1,36 @@
+{
+	"name": "firefly-bench",
+	"private": true,
+	"description": "Benchmark harness for firefly-limiter: what a wrapped call costs, and what the policies actually do.",
+	"type": "module",
+	"engines": {
+		"node": ">=22.18"
+	},
+	"scripts": {
+		"bench": "bash scripts/bench.sh",
+		"bench:overhead": "node bench/overhead.ts",
+		"bench:allocation": "node bench/allocation.ts",
+		"bench:idle": "node bench/idle.ts",
+		"bench:startup": "node bench/startup.ts",
+		"bench:behaviour": "node bench/behaviour.ts",
+		"bench:comparison": "node bench/comparison.ts",
+		"typecheck": "tsc --noEmit",
+		"lint": "eslint .",
+		"lint:fix": "eslint . --fix"
+	},
+	"dependencies": {
+		"firefly-limiter": "^1.0.0"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"@types/node": "^26.2.0",
+		"cockatiel": "^4.0.0",
+		"eslint": "^10.8.1",
+		"opossum": "^10.0.0",
+		"p-limit": "^7.3.1",
+		"p-retry": "^8.0.0",
+		"p-timeout": "^7.0.1",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.67.0"
+	}
+}

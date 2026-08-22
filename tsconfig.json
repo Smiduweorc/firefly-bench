@@ -1,0 +1,29 @@
+{
+	"compilerOptions": {
+		"target": "es2023",
+		"lib": ["es2023"],
+		"types": ["node"],
+		"module": "nodenext",
+		"moduleResolution": "nodenext",
+		"allowImportingTsExtensions": true,
+		"noEmit": true,
+		"isolatedModules": true,
+		"verbatimModuleSyntax": true,
+		// The harness runs its own sources: `node bench/overhead.ts`, with no
+		// build step and no loader in the way of what is being measured. That
+		// only works for syntax Node can erase, so the compiler enforces it
+		// rather than a note in the README asking people to remember.
+		"erasableSyntaxOnly": true,
+		"esModuleInterop": true,
+		"forceConsistentCasingInFileNames": true,
+		"strict": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUncheckedIndexedAccess": true,
+		"noImplicitOverride": true,
+		"skipLibCheck": true
+	},
+	"include": ["bench/**/*.ts", "lib/**/*.ts", "scenarios/**/*.ts", "types/**/*.d.ts"],
+	"exclude": ["node_modules", "results"]
+}
