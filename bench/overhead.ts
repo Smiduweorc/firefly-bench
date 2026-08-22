@@ -66,10 +66,10 @@ table.note(
 	"The action is an already resolved promise, so every figure above the baseline is the policy itself: no I/O is being averaged into it."
 );
 
-// A deadline costs about ten times what any other policy does, and the table
-// above does not explain why, so this one does. None of these are Firefly's:
-// they are what Node charges for the pieces a cancellable deadline is made of,
-// and two of them are the reason the deadline costs what it costs.
+// A deadline costs about forty times what any other policy does, and the table
+// above does not explain why, so this one prices the pieces. None of them are
+// Firefly's: they are what Node charges for the parts a cancellable deadline is
+// made of, and two of them are most of what the measured build pays.
 const parts = report.section("What a deadline is made of", [
 	"Primitive",
 	"Min",
@@ -134,7 +134,7 @@ for (const [name, primitive] of [
 }
 
 parts.note(
-	"`AbortSignal.any` registers the composite with a FinalizationRegistry, so what it holds comes back on a turn of the event loop rather than from the collector: that is the cost, and it is why these batches yield between samples. `abort()` with no reason builds a `DOMException`, and building one captures a stack trace. Firefly avoids both, which is most of the difference between a deadline costing ten microseconds a call and costing three."
+	"`AbortSignal.any` registers the composite with a FinalizationRegistry, so what it holds comes back on a turn of the event loop rather than from the collector: that is the cost, and it is why these batches yield between samples. `abort()` with no reason builds a `DOMException`, and building one captures a stack trace. Between them they are about 6 µs of what a deadline costs here, and the cheap equivalents in the rows above buy the same guarantees without it."
 );
 
 const concurrent = report.section("Calls per second, 64 in flight", [

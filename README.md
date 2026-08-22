@@ -12,8 +12,8 @@ tables to the Actions log and the job summary.
 **It is a regression guard, not a competitive claim.** The budgets in
 [`budgets.json`](budgets.json) are ceilings chosen here, by the same hands that
 wrote the library, measured on hardware that belongs to the same person. A line
-reading `ok 4.42 µs <= 22.00 µs` says one thing: nobody has pushed that number
-past a line drawn in this repository. It is not evidence that 4.42 µs is fast,
+reading `ok 10.00 µs <= 22.00 µs` says one thing: nobody has pushed that number
+past a line drawn in this repository. It is not evidence that 10.00 µs is fast,
 and passing every budget is not an argument that anybody should use this
 package.
 
@@ -21,8 +21,10 @@ package.
 `comparison`.** It puts the same job through cockatiel, opossum, p-retry,
 p-timeout and p-limit, on the same host, in the same process, and gates none of
 it: another library getting faster is not a regression in this one. It is also
-where Firefly loses: cockatiel's bulkhead and breaker are cheaper per call than
-Firefly's, and that is in the table rather than in a footnote.
+where Firefly loses, which is most of it: cockatiel is cheaper on four of the
+five jobs, at 0.37x on a deadline, 0.42x on a bulkhead, 0.52x on the whole
+stack and 0.75x on a breaker, and Firefly is ahead only on retry. Those rows
+are in the table rather than in a footnote.
 
 **The numbers are not portable.** Every timing figure belongs to the machine
 that produced it. The workflow exists so that there is at least one host
@@ -44,27 +46,29 @@ everything above the baseline is the policy and not the work.
 
 ## The one number worth arguing about
 
-Every policy that does not arm a deadline costs a few hundred nanoseconds a
-call. A deadline costs roughly ten times that, and a `Dependency` has one, so
-the deadline is most of what a wrapped call costs. **For a network call that is
-noise. For an in-process hot path it is not**, and the asymmetry is the thing to
-notice before adopting any of this.
+Every policy that does not arm a deadline costs between 150 and 260 nanoseconds
+a call, or about a microsecond for a breaker counting a window of results. A
+deadline costs about 10.5 µs, forty times the top of that band, and a
+`Dependency` has one, so the deadline is most of what a wrapped call costs.
+**For a network call that is noise. For an in-process hot path it is not**, and
+the asymmetry is the thing to notice before adopting any of this.
 
 `overhead` prints the breakdown rather than leaving it to be inferred. Two of
-Node's own primitives account for nearly all of it:
+Node's own primitives account for nearly all of it, and the published build
+measured here uses both:
 
 - **`AbortSignal.any`**, for a signal that aborts when the caller does *or* when
   the policy gives up: about 3.4 µs, and the composite is registered with a
   `FinalizationRegistry`, so what it holds comes back on a turn of the event
   loop rather than from the collector. Forwarding the same link by hand is about
-  400 ns and leaves nothing.
+  470 ns and leaves nothing.
 - **`controller.abort()` with no reason**, which builds a `DOMException` and
-  captures a stack trace: about 4 µs, against about 440 ns for
+  captures a stack trace: about 3.9 µs, against about 720 ns for
   `abort(reason)`. An internal timer cancelled on every call pays this in full.
 
-Between them they are the difference between a wrapped call costing around ten
-microseconds and around three. Both are measured in the `What a deadline is made
-of` table, so the claim is re-runnable rather than asserted.
+Between them they are about 6 µs of the 10.5. Both are measured in the `What a
+deadline is made of` table, so the claim is re-runnable rather than asserted,
+and the cheap equivalents are measured beside them.
 
 ## The behaviour scenarios
 
@@ -114,7 +118,8 @@ npm run bench:comparison  # or one at a time
 
 The harness is TypeScript, run as it is: `node bench/overhead.ts`, no build
 step and no loader between the measurement and the thing being measured. That
-needs Node 22.18 or newer, which is what `.nvmrc` and `engines` ask for.
+needs Node 22.18 or newer, which is what `engines` asks for; `.nvmrc` pins the
+major.
 
 It measures whatever `firefly-limiter` is installed. The lockfile pins the
 harness's own tooling; the workflow installs the published version (or the one a
@@ -125,7 +130,7 @@ To measure a working copy instead: `npm install --no-save ../firefly`.
 | --- | --- | --- |
 | `ONLY` | all six | which benchmarks `npm run bench` runs |
 | `ITERATIONS` | 20,000 | calls per timed sample |
-| `SAMPLES` | 7 | timed samples per subject |
+| `SAMPLES` | 7, or 5 in `allocation` | samples per subject |
 | `THROUGHPUT_CALLS` | 100,000 | calls per concurrent throughput sample |
 | `ALLOC_ITERATIONS` | 20,000 | calls per allocation sample |
 | `RETAINED_ROUNDS` / `RETAINED_CALLS` | 4 / 200,000 | rounds and calls per round in the retention probe |
