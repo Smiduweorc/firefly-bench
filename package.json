@@ -19,7 +19,7 @@
 		"lint:fix": "eslint . --fix"
 	},
 	"dependencies": {
-		"firefly-limiter": "^1.0.0"
+		"firefly-limiter": "^1.0.1"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
